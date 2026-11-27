@@ -8,6 +8,12 @@ below are the ones `pyproject.toml` declared.
 
 ## [Unreleased]
 
+## [0.2.26] - 2026-11-27
+
+### Changed
+
+- CNS pin `v4.1.0` -> `v4.2.0` (`670246fe5006ae15757f90e48350f57b53c56414`), which adds `Evidence.edit_sources`; the circuit and the repositories released from it move together. No code change here.
+
 ## [0.2.25] - 2026-11-16
 
 ### Changed
