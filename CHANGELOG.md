@@ -8,6 +8,13 @@ below are the ones `pyproject.toml` declared.
 
 ## [Unreleased]
 
+## [0.2.26] - 2026-11-28
+
+### Changed
+
+- The CNS pin moves from `v4.1.0` to `v4.2.0` (`670246fe5006ae15757f90e48350f57b53c56414`), and the Warden pin moves from `26d8128ecd75c841125128533812763385dc7497` to `a0a8e36d8d672fe3f7f5be12445a18dd343e0ac0` (Warden 1.0.0 at both; `a0a8e36` requires CNS `v4.2.0` and pins ghost_tools `491b870`), in `pyproject.toml`. Reason: item 1.6 moves the circuit to CNS v4.2.0, and the CNS `stack` job's `seat_pins` check requires the released repositories to pin CNS and Warden the same way as the circuit; the Warden at `26d8128` requires CNS v4.1.0, so pip cannot install it beside CNS v4.2.0. CNS 4.2.0 adds `Evidence.edit_sources`, which Drafter does not read. No Drafter code changed and no test was edited.
+- The `integration` CI job installs gitleaks 8.28.0 (`.github/scripts/install-gitleaks.sh`, copied from Warden, with the same sha256). Reason: from that Warden, the full gate runs Ghost's secrets check; without gitleaks the scan is partial and eight full-gate tests end `ACCEPT_UNVERIFIED` instead of `ACCEPT`. With gitleaks installed they pass.
+
 ## [0.2.25] - 2026-11-16
 
 ### Changed
