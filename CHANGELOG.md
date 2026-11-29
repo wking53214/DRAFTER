@@ -8,6 +8,12 @@ below are the ones `pyproject.toml` declared.
 
 ## [Unreleased]
 
+## [0.2.27] - 2026-11-29
+
+### Changed
+
+- The CNS pin moves from `v4.2.0` to `v4.3.0` (`3f033c3d4dbefefdc8e1517696466de8cc7932f5`) in `pyproject.toml`. Reason: CNS 4.3.0 is the current release and every repository that pins CNS moves to it. No Drafter code changed.
+
 ## [0.2.26] - 2026-11-28
 
 ### Changed
