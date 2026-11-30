@@ -8,6 +8,12 @@ below are the ones `pyproject.toml` declared.
 
 ## [Unreleased]
 
+## [0.2.29] - 2026-11-30
+
+### Changed
+
+- The CNS pin moves from `v4.3.0` to `v4.4.0` (`3c3321710eba7549bd13ee4c7e227399e4021722`) in `pyproject.toml`. Reason: CNS 4.4.0 adds `Evidence.claim_test`, which Warden and Judge use, and every repository that pins CNS moves to it. No Drafter code changed.
+
 ## [0.2.28] - 2026-11-30
 
 ### Changed
