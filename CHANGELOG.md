@@ -8,6 +8,12 @@ below are the ones `pyproject.toml` declared.
 
 ## [Unreleased]
 
+## [0.2.28] - 2026-11-30
+
+### Changed
+
+- The Warden pin moves from `74082ab76fdbe59d996a99225e0031ccb2c4ad25` to `8c573b267d238a3637154f069488adb23b240496` (Warden 1.0.0 at both; `8c573b2` is Warden `main` after its PRs #85 and #86, requires CNS `v4.3.0` and pins ghost_tools `fcff0a0`), in `pyproject.toml`. Reason: the circuit's pins must agree, and JUDGE now pins `8c573b2`. No Drafter code changed.
+
 ## [0.2.27] - 2026-11-29
 
 ### Changed
