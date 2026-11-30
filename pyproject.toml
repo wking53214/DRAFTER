@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "drafter"
-version = "0.2.27"
+version = "0.2.28"
 description = "A fix proposer Warden can seat with --drafter (released from the circuit): turns Ghost Tools findings into proposed fixes. Proposes, never writes."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -28,7 +28,7 @@ classifiers = [
 # commit the tag is in the comment (v3.0.0 is an annotated tag).
 # To bump: see "Bumping the pins" in README.md.
 dependencies = [
-    "warden @ git+https://github.com/wking53214/Warden.git@74082ab76fdbe59d996a99225e0031ccb2c4ad25",  # Warden 1.0.0
+    "warden @ git+https://github.com/wking53214/Warden.git@8c573b267d238a3637154f069488adb23b240496",  # Warden 1.0.0
     "cns @ git+https://github.com/wking53214/CNS.git@v4.3.0",  # v4.3.0 = 3f033c3d4dbefefdc8e1517696466de8cc7932f5
 ]
 
