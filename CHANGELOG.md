@@ -8,6 +8,12 @@ below are the ones `pyproject.toml` declared.
 
 ## [Unreleased]
 
+## [0.2.27] - 2026-11-29
+
+### Changed
+
+- The CNS pin moves from `v4.2.0` to `v4.3.0` (`3f033c3d4dbefefdc8e1517696466de8cc7932f5`), and the Warden pin moves from `a0a8e36d8d672fe3f7f5be12445a18dd343e0ac0` to `74082ab76fdbe59d996a99225e0031ccb2c4ad25` (Warden 1.0.0 at both; `74082ab` requires CNS `v4.3.0`), in `pyproject.toml`. Reason: CNS 4.3.0 is the current release, and the old Warden requires CNS `v4.2.0`, so pip could not install the two together. No Drafter code changed.
+
 ## [0.2.26] - 2026-11-28
 
 ### Changed
