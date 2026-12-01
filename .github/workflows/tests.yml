@@ -98,7 +98,7 @@ jobs:
       # release cannot move the result. numpy 2.5.x requires Python 3.12 or newer (on 3.11 pip offers nothing past
       # 2.4.6), so the pin is per interpreter, by environment marker. matplotlib 3.11.2 installs on all three.
       - run: pip install "numpy==2.4.6; python_version < '3.12'" "numpy==2.5.4; python_version >= '3.12'" matplotlib==3.11.2
-      # From Warden 8c573b2 (pinned in pyproject.toml), Warden runs Ghost's secrets check, which needs gitleaks 8; without
+      # From Warden 6e1d02b (pinned in pyproject.toml), Warden runs Ghost's secrets check, which needs gitleaks 8; without
       # it the Ghost scan is only partly measured and a full gate ends ACCEPT_UNVERIFIED, not ACCEPT. Same pinned install,
       # with the same sha256, as Warden and ghost_tools.
       - name: Install gitleaks
