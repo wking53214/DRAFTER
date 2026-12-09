@@ -4,6 +4,8 @@
 
 A fix proposer that Warden can seat with `--drafter`; it is released from the circuit. It reads what Ghost Tools found and proposes one fix at a time. It writes none of the files it proposes to change.
 
+**Contents:** [What this is](#what-this-is) | [Install and run](#how-to-install-and-run) | [Role and failure behavior](#role-in-the-authority-matrix-and-failure-behavior) | [How it works](#how-it-works) | [What works](#what-works) | [What does not work](#what-does-not-work--not-proven) | [Known defects](#known-defects) | [What broke](#what-broke-and-how-it-was-fixed) | [Self-hosting](#self-hosting) | [Ceilings](#ceilings-code-cannot-fix) | [Support](#support) | [License](#license)
+
 ## WHAT THIS IS
 
 Drafter was one of the repositories of a stack that improves code under human control; the circuit is now five repositories (ghost_tools, SWIZZLE, ASSAY, JUDGE and WARDEN) and Drafter is released from it (see the status note below). Given a finding from Ghost Tools (a code scanner), it returns the change that would close it, as data: a list of file edits with the old and the new text. [Warden](https://github.com/wking53214/Warden) runs the loop around it. Warden asks Drafter for a change, checks that a person granted it, runs the target's tests, applies the change, runs the tests again, and has Ghost look again. Drafter is then asked again, until it has nothing left to propose.
@@ -13,6 +15,38 @@ Drafter was one of the repositories of a stack that improves code under human co
 It is small and young. It has three fixers, it has been tested on scratch repositories and not on large real code, and the sections below say plainly what is and is not shown.
 
 Version `0.2.29`. Python 3.11 or newer. It depends on Warden for the shapes of a proposal and on CNS for the shared rows (`Defect`, `FileEdit`), and on nothing else. Warden is pinned to a full commit and CNS to its release tag in `pyproject.toml`, which is the one place the pins are written; see "Bumping the pins" below.
+
+### Words used here
+
+- **Circuit** (also called the Horsemen circuit): the loop of five repositories (ghost_tools, SWIZZLE, ASSAY, JUDGE and WARDEN) that Warden runs. Drafter was a sixth seat and is released from it.
+- **Seat**: a slot in Warden's loop that takes a program with a fixed interface. Drafter fills the proposer seat, which Warden loads with `--drafter`.
+- **Ghost**: Ghost Tools (ghost_tools), the scanner that finds defects and reports them as findings.
+- **Claim seat**: the seat where a real change from any actor enters Warden (`--claim-commit` or `--claim-diff`). It fills the proposer's place in the circuit.
+- **≡TACK**: the owner's name for the whole library of repositories. Drafter's own `STACK.md` writes the same thing as "stack".
+
+### The three fixers
+
+| Ghost finding | What Drafter proposes | What it refuses (short list; the rules under "How it works" are complete) |
+|---|---|---|
+| `doc_test_count_drift` | Rewrites a stale "N tests passed" claim in the project's root README. | Any other document; a claim in a link, code, heading, table row or changelog-style file; a version-like number; a claim split across lines; a claim not below Ghost's lower bound. |
+| `dead_code` | Removes one unused function or class from a `.py` file. | A public name unless `DRAFTER_ALLOW_PUBLIC_REMOVAL=1`; a name used anywhere else in the repository; a decorated, dunder, abstract, property or overload definition; a finding Ghost does not mark `framework_hook: no` and `dynamic_lookup_possible: no`; test and build files. |
+| `list_membership_in_loop` | Changes the brackets of a module-level list or tuple of plain literals to a set's braces. | Anything used other than in `in` or `not in` tests; an element that is not a plain literal; a name mentioned in any other file. |
+
+Every other Ghost detector is ignored. A refusal never raises: it is recorded with a reason in `Drafter.last_skipped`.
+
+### Environment switches
+
+One switch is read by the package: `DRAFTER_ALLOW_PUBLIC_REMOVAL=1` lets the dead-code fixer propose removing a name without a leading underscore (see Known defects). Set it in the same environment as `drafter propose` or as Warden's loop. `CIRCUIT_ROOT` is read only by this repository's tests, to find the sibling checkouts.
+
+### Security roles
+
+Policy definition, evaluation of whether a fix is right, enforcement, authorization, authentication, evidence verification and transport: none. Evidence generation: only the proposal itself and the skip reasons, with no hashes, signatures or ledger. Observability: the `drafter` logger and `Drafter.last_skipped`. Its one safety property is that it writes no file (see "Rules the code follows").
+
+### Role within the ≡TACK stack
+
+- **Depends on** (verified in `pyproject.toml` and `drafter/`): Warden at one pinned commit, for the proposal shapes (`warden.models`, imported by both the seat and the command line) and, in the command line only, its Ghost reader (`warden.ghost`); CNS at one release tag, for `Defect` and `FileEdit`. Nothing else at run time.
+- **Depended on by** (verified in the pinned Warden's `tagteam.py` and `cli.py`): Warden's tag team loop, which calls `propose` once per cycle and maps the folder name `drafter` to `drafter.seat:Drafter` under `--stack`. Other consumers: none found.
+- **How it is verified:** `tests/test_independence.py` (imports), `tests/test_contract.py` (the seat contract) and `tests/test_warden_pin.py` (the pins). Whether it still seats in the whole circuit at current versions is not shown (see "What does not work / not proven"). Its place in the circuit and its released status are declared in `STACK.md` and in the CNS repository, and not re-checked here.
 
 ## HOW TO INSTALL AND RUN
 
@@ -85,7 +119,7 @@ It prints one JSON object on stdout: `proposal` (the intent, scope, affected fil
 - **Fail behavior.** It returns nothing rather than guess, and records a plain reason for each refusal (`Drafter.last_skipped`). It has fixers for three finding kinds only. A proposal is only as good as Ghost's finding and the refusals above.
 - **Bypass and weak points.** A hand-rolled text scanner and Markdown checks (see Known defects). Warden's keep test and comment-out test are the real gate.
 
-EXECUTED 2026-11-18 at `10e5e16` (`main`, version 0.2.25), Python 3.13, each run in a fresh environment, with this README in place. As the `pytest` job runs (`pip install -e '.[dev]'`, then `pytest -q -rs`): the suite passed, and the tests that need the real Ghost Tools and the Judge skipped and said so. As the `integration` job runs (ghost_tools, JUDGE, SWIZZLE and ASSAY checked out at the commits `.github/workflows/tests.yml` names, on `PYTHONPATH`, with `CIRCUIT_ROOT` set): the whole suite passed with nothing skipped, in about seven minutes. `ruff check .` and `mypy` are clean. The total recorded here on 2026-11-15 came from the second kind of run, with sibling checkouts present; totals are left out now, following the rule under WHAT WORKS. One of the four pinned sibling commits, ASSAY's, is no longer on ASSAY's `main` after that repository's history was rewritten on 2026-11-17; it could still be fetched by its id on 2026-11-18. Not run: CI on GitHub, Python 3.11 and 3.12, a run of the whole circuit at current versions.
+EXECUTED 2026-11-18 at `10e5e16` (`main`, then version 0.2.25; the package is now version 0.2.29 and this record has not been repeated at it), Python 3.13, each run in a fresh environment, with this README in place. As the `pytest` job runs (`pip install -e '.[dev]'`, then `pytest -q -rs`): the suite passed, and the tests that need the real Ghost Tools and the Judge skipped and said so. As the `integration` job runs (ghost_tools, JUDGE, SWIZZLE and ASSAY checked out at the commits `.github/workflows/tests.yml` names, on `PYTHONPATH`, with `CIRCUIT_ROOT` set): the whole suite passed with nothing skipped, in about seven minutes. `ruff check .` and `mypy` are clean. The total recorded here on 2026-11-15 came from the second kind of run, with sibling checkouts present; totals are left out now, following the rule under WHAT WORKS. One of the four pinned sibling commits, ASSAY's, is no longer on ASSAY's `main` after that repository's history was rewritten on 2026-11-17; it could still be fetched by its id on 2026-11-18. On 2026-12-09 at `04b817e` (version 0.2.29) the fast standalone run (`pip install -e '.[dev]'`, then `pytest -q`) on Python 3.11 gave 434 passed, 14 skipped. Not run: CI on GitHub, Python 3.12, the integration run on any Python at this version, a run of the whole circuit at current versions.
 
 ## HOW IT WORKS
 
@@ -263,7 +297,7 @@ An earlier, smaller record exists in Warden's `docs/REGISTRY.json` (row 5, 2026-
 - The repository is young. Its history in `CHANGELOG.md` starts on 2026-10-08.
 - One person maintains it, and no outside users are known, so nobody has yet run it on code its author did not choose.
 - The owner released it from the Horsemen circuit on 2026-10-29 (see the status note under WHAT THIS IS). Nothing in it was removed, and it keeps working on its own.
-- Releases are tagged by the owner, so check the repository's tags and releases for what exists. One stray tag, `v0.10.0`, exists from an earlier numbering; it does not match this package's version (see `CHANGELOG.md`).
+- Releases are tagged by the owner, so check the repository's tags and releases for what exists. The tags on 2026-12-09 were `v0.10.0`, from an earlier numbering that does not match this package's version (see `CHANGELOG.md`), and `v0.2.19` and `v0.2.24`, which match this package's numbering.
 - Experimental, version 0.2.29. Changes are listed in `CHANGELOG.md`.
 - Every test here uses scratch repositories or fixtures. Only use on a large, real codebase would show how often the refusals fire and whether the text checks hold up, and that has not happened.
 - The dependencies are git URLs pinned to commits, not releases from PyPI, so installing needs GitHub to be reachable.

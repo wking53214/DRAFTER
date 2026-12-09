@@ -3,8 +3,8 @@
 All notable changes to Drafter. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version follows [Semantic Versioning](https://semver.org/). An older tag, `v0.10.0`, exists in this
 repository from earlier numbering (it points at a commit whose `pyproject.toml` says 0.1.0) and does not correspond
-to any version below. Releases of these versions are not tagged yet; tagging is the owner's decision. The versions
-below are the ones `pyproject.toml` declared.
+to any version below. Two later tags, `v0.2.19` and `v0.2.24`, match versions below (checked 2026-12-09); the other
+versions are not tagged, and tagging is the owner's decision. The versions below are the ones `pyproject.toml` declared.
 
 ## [Unreleased]
 
