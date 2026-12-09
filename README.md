@@ -44,7 +44,7 @@ Policy definition, evaluation of whether a fix is right, enforcement, authorizat
 
 ### Role within the ≡TACK stack
 
-- **Depends on** (verified in `pyproject.toml` and `drafter/`): Warden at one pinned commit, for the proposal shapes and in the command line only its Ghost reader; CNS at one release tag, for `Defect` and `FileEdit`. Nothing else at run time.
+- **Depends on** (verified in `pyproject.toml` and `drafter/`): Warden at one pinned commit, for the proposal shapes (`warden.models`, imported by both the seat and the command line) and, in the command line only, its Ghost reader (`warden.ghost`); CNS at one release tag, for `Defect` and `FileEdit`. Nothing else at run time.
 - **Depended on by** (verified in the pinned Warden's `tagteam.py` and `cli.py`): Warden's tag team loop, which calls `propose` once per cycle and maps the folder name `drafter` to `drafter.seat:Drafter` under `--stack`. Other consumers: none found.
 - **How it is verified:** `tests/test_independence.py` (imports), `tests/test_contract.py` (the seat contract) and `tests/test_warden_pin.py` (the pins). Whether it still seats in the whole circuit at current versions is not shown (see "What does not work / not proven"). Its place in the circuit and its released status are declared in `STACK.md` and in the CNS repository, and not re-checked here.
 
