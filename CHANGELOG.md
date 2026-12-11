@@ -8,6 +8,10 @@ versions are not tagged, and tagging is the owner's decision. The versions below
 
 ## [Unreleased]
 
+### Changed
+
+- The Warden pin moves from `6e1d02b9544c0fa96b41612f7edb9e9a4cc2b576` to `249966e0e30d610f770516cb9dfa4462d9f834ea` (the merge commit of Warden PR #98, opt-in `record_mac`; Warden 1.0.0 and CNS `v4.4.0` at both), in `pyproject.toml`, with the gitleaks comment in `.github/workflows/tests.yml` that names it. Reason: JUDGE and WATCHER_MCU test against `249966e` and the stack moves to one Warden again. No Drafter code changed.
+
 ## [0.2.29] - 2026-11-30
 
 ### Changed
