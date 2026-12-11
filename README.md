@@ -4,7 +4,7 @@
 
 A fix proposer that Warden can seat with `--drafter`; it is released from the circuit. It reads what Ghost Tools found and proposes one fix at a time. It writes none of the files it proposes to change.
 
-**Contents:** [What this is](#what-this-is) | [Install and run](#how-to-install-and-run) | [Role and failure behavior](#role-in-the-authority-matrix-and-failure-behavior) | [How it works](#how-it-works) | [What works](#what-works) | [What does not work](#what-does-not-work--not-proven) | [Known defects](#known-defects) | [What broke](#what-broke-and-how-it-was-fixed) | [Self-hosting](#self-hosting) | [Ceilings](#ceilings-code-cannot-fix) | [Support](#support) | [License](#license)
+**Contents:** [What this is](#what-this-is) | [Install and run](#how-to-install-and-run) | [Role and failure behavior](#role-in-the-authority-matrix-and-failure-behavior) | [How it works](#how-it-works) | [What works](#what-works) | [What does not work](#what-does-not-work--not-proven) | [Known defects](#known-defects) | [What broke](#what-broke-and-how-it-was-fixed) | [Self-hosting](#self-hosting) | [Ceilings](#ceilings-code-cannot-fix) | [Support](#support) | [Contributing](#contributing) | [License](#license)
 
 ## WHAT THIS IS
 
@@ -14,7 +14,7 @@ Drafter was one of the repositories of a stack that improves code under human co
 
 It is small and young. It has three fixers, it has been tested on scratch repositories and not on large real code, and the sections below say plainly what is and is not shown.
 
-Version `0.2.29`. Python 3.11 or newer. It depends on Warden for the shapes of a proposal and on CNS for the shared rows (`Defect`, `FileEdit`), and on nothing else. Warden is pinned to a full commit and CNS to its release tag in `pyproject.toml`, which is the one place the pins are written; see "Bumping the pins" below.
+Version `0.2.29`. Python 3.11 or newer. It depends on Warden for the shapes of a proposal and on CNS for the shared rows (`Defect`, `FileEdit`), and on nothing else. Warden is pinned to a full commit and CNS to its release tag in `pyproject.toml`, which is the source of truth for them (this README restates them, and `tests/test_readme_ledger.py` holds the two in sync); see "Bumping the pins" below.
 
 ### Words used here
 
@@ -61,7 +61,7 @@ python3 -m venv .venv
 .venv/bin/pytest -q -rs
 ```
 
-That installs Drafter and the exact Warden commit and CNS tag named in `pyproject.toml` (`dependencies`). `pip check` should print "No broken requirements found." On a machine without the rest of the circuit the last command skips the tests that need it, and says why for each skip; see "What works" for how CI runs them all.
+That installs Drafter and the exact Warden commit and CNS tag named in `pyproject.toml` (`dependencies`). `pip check` should print "No broken requirements found." On a machine without the rest of the circuit the last command skips the tests that need it, and says why for each skip; see "What works" for how CI runs them all. Before seating Drafter in Warden, read the note under "Run": with Warden's seat isolation, this editable install was refused there, and a regular install (`pip install .`) was not.
 
 The CNS install file (`contracts/install-stack.txt` in the CNS repository) no longer installs this repository. Drafter is released from the circuit, so the file installs the five circuit repositories only and lists Drafter, with the commit of this repository, under released seats in `contracts/released-seats.json`. To install Drafter, use a checkout of this repository as above (`pip install -e '.[dev]'`). This README names no commit of this repository, because a commit cannot name itself. Installing this package alone from a release tag, `git+https://github.com/wking53214/DRAFTER.git@<tag>`, is the intended form for a tagged release; it has not been tried here, so use a checkout. Do not install this package alone from `main`: `main` moves, and nothing there says it was tested with the other repositories.
 
@@ -86,7 +86,7 @@ Warden loads it:
 warden tagteam PATH --drafter drafter.seat:Drafter --authorize ACTOR --reason TEXT --ghost-root GHOST_TOOLS
 ```
 
-As installed above (`pip install -e '.[dev]'`, an editable install from a checkout), this command stops with the decision `SEAT_NOT_LOADED` and exit 2. Warden's seat isolation, on by default since Warden 0.20.0, runs the Drafter in its own closed-in program, and that program is refused when it tries to read the checkout folder (`PermissionError` on `drafter/__init__.py`). It runs in two ways: with a regular install of Drafter (`pip install .` from the checkout), or with Warden's `--no-isolation`, which runs the seats with Warden's own rights. In both, a run on a scratch repository ended `ACCEPT_UNVERIFIED`, exit 3, with the suite, SWIZZLE, ASSAY and the Judge not measured, because this short command names none of them. Run on 2026-11-18 with the pinned Warden on Linux with Landlock.
+As installed above (`pip install -e '.[dev]'`, an editable install from a checkout), this command stops with the decision `SEAT_NOT_LOADED` and exit 2. Warden's seat isolation, on by default since Warden 0.20.0, runs the Drafter in its own closed-in program, and that program is refused when it tries to read the checkout folder (`PermissionError` on `drafter/__init__.py`). It runs in two ways: with a regular install of Drafter (`pip install .` from the checkout), or with Warden's `--no-isolation`, which runs the seats with Warden's own rights. In both, a run on a scratch repository ended `ACCEPT_UNVERIFIED`, exit 3, with the suite, SWIZZLE, ASSAY and the Judge not measured, because this short command names none of them. Run on 2026-11-18 with the Warden pinned then (commit `26d8128`) on Linux with Landlock; it has not been repeated with the current pin.
 
 For a person who wants to see what it would propose without running the loop, there is a read-only dry run:
 
@@ -119,7 +119,7 @@ It prints one JSON object on stdout: `proposal` (the intent, scope, affected fil
 - **Fail behavior.** It returns nothing rather than guess, and records a plain reason for each refusal (`Drafter.last_skipped`). It has fixers for three finding kinds only. A proposal is only as good as Ghost's finding and the refusals above.
 - **Bypass and weak points.** A hand-rolled text scanner and Markdown checks (see Known defects). Warden's keep test and comment-out test are the real gate.
 
-EXECUTED 2026-11-18 at `10e5e16` (`main`, then version 0.2.25; the package is now version 0.2.29 and this record has not been repeated at it), Python 3.13, each run in a fresh environment, with this README in place. As the `pytest` job runs (`pip install -e '.[dev]'`, then `pytest -q -rs`): the suite passed, and the tests that need the real Ghost Tools and the Judge skipped and said so. As the `integration` job runs (ghost_tools, JUDGE, SWIZZLE and ASSAY checked out at the commits `.github/workflows/tests.yml` names, on `PYTHONPATH`, with `CIRCUIT_ROOT` set): the whole suite passed with nothing skipped, in about seven minutes. `ruff check .` and `mypy` are clean. The total recorded here on 2026-11-15 came from the second kind of run, with sibling checkouts present; totals are left out now, following the rule under WHAT WORKS. One of the four pinned sibling commits, ASSAY's, is no longer on ASSAY's `main` after that repository's history was rewritten on 2026-11-17; it could still be fetched by its id on 2026-11-18. On 2026-12-09 at `04b817e` (version 0.2.29) the fast standalone run (`pip install -e '.[dev]'`, then `pytest -q`) on Python 3.11 gave 434 passed, 14 skipped. Not run: CI on GitHub, Python 3.12, the integration run on any Python at this version, a run of the whole circuit at current versions.
+EXECUTED 2026-11-18 at `10e5e16` (`main`, then version 0.2.25; the package is now version 0.2.29 and this record has not been repeated at it), Python 3.13, each run in a fresh environment, with this README in place. As the `pytest` job runs (`pip install -e '.[dev]'`, then `pytest -q -rs`): the suite passed, and the tests that need the real Ghost Tools and the Judge skipped and said so. As the `integration` job runs (ghost_tools, JUDGE, SWIZZLE and ASSAY checked out at the commits `.github/workflows/tests.yml` names, on `PYTHONPATH`, with `CIRCUIT_ROOT` set): the whole suite passed with nothing skipped, in about seven minutes. `ruff check .` and `mypy` are clean. The total recorded here on 2026-11-15 came from the second kind of run, with sibling checkouts present; totals are left out now, following the rule under WHAT WORKS. One of the four pinned sibling commits, ASSAY's, is no longer on ASSAY's `main` after that repository's history was rewritten on 2026-11-17; it could still be fetched by its id on 2026-11-18. On 2026-12-09 at `04b817e` (version 0.2.29) the fast standalone run (`pip install -e '.[dev]'`, then `pytest -q`) on Python 3.11 passed, with the tests that need the sibling checkouts skipped. On GitHub Actions every job (`static`, and `pytest` and `integration` on Python 3.11, 3.12 and 3.13) passed on `main` at `04b817e` (2026-12-01) and at `710c092` (2026-12-09), version 0.2.29; the repository's Actions tab has the runs. Not run: a run of the whole circuit at current versions.
 
 ## HOW IT WORKS
 
@@ -150,6 +150,8 @@ Ghost finding  ->  Drafter.propose(target, findings, baseline)  ->  Transformati
 | `drafter.fixers.list_membership` | the answer to `list_membership_in_loop` (a module-level list scanned on every pass of a loop; its brackets become a set's) |
 | `drafter._safe` | path, file-reading and number checks every fixer shares |
 | `drafter._pyblock` | the plain-text check that a line range is exactly one definition |
+| `drafter._reach` | the text-only walk of the repository's files: for `dead_code`, the search for any other use of a name before a removal; and the folders every walk skips |
+| `drafter.cli` | the `drafter propose` read-only dry run (also `python -m drafter`) |
 
 ### Rules the code follows
 
