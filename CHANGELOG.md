@@ -8,6 +8,10 @@ versions are not tagged, and tagging is the owner's decision. The versions below
 
 ## [Unreleased]
 
+### Changed
+
+- The `dev` extra pins ruff to `0.17.8`, the version CI already resolved to, so a new ruff release cannot fail CI on unchanged code. To bump it, change the pin and run `ruff check .` in the same commit.
+
 ## [0.2.30] - 2026-12-23
 
 ### Changed
