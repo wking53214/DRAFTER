@@ -8,8 +8,11 @@ versions are not tagged, and tagging is the owner's decision. The versions below
 
 ## [Unreleased]
 
+## [0.2.30] - 2026-12-23
+
 ### Changed
 
+- The CNS pin moves from `v4.4.0` to `v4.5.1` (`37e336a9ce82f34c26e4e4d7d9ae9666596b5604`, a lightweight tag; the `cns` package is the same in both but for its version string) and the Warden pin from `cfb7c7270eca2c2a2e74c4c53f272361a416cf26` to `359e433b24e2d4bace6a00765c99bfcdf42b9cbe`, the Warden commit that moves its own CNS pin to `v4.5.1`, two commits after its tag `v1.2.0` (still Warden 1.2.0, no Warden code changed), both in `pyproject.toml`, with the README line and the gitleaks comment in `.github/workflows/tests.yml` that name them. The two move together because pip refuses two different `cns` pins in one install. No Drafter code changed.
 - The Warden pin moves from `2a0de6da1a1c6e1bd4e4f2afbdc6d7ca4e418fcd` to `cfb7c7270eca2c2a2e74c4c53f272361a416cf26` (the commit Warden's tag `v1.2.0` is on: Warden 1.2.0, whose signed run record also covers the receipt's approver key fingerprint and final verdict; CNS `v4.4.0` at both), in `pyproject.toml`, whose pin comment now says Warden 1.2.0, with the gitleaks comment in `.github/workflows/tests.yml` and the README line that name it. Reason: JUDGE moves to `cfb7c72` and the stack moves to one Warden again. No Drafter code changed.
 - The Warden pin moves from `249966e0e30d610f770516cb9dfa4462d9f834ea` to `2a0de6da1a1c6e1bd4e4f2afbdc6d7ca4e418fcd` (the commit Warden's tag `v1.1.0` is on: Warden 1.1.0, with the record MAC and the fix for a false REJECT; CNS `v4.4.0` at both), in `pyproject.toml`, whose pin comment now says Warden 1.1.0, with the gitleaks comment in `.github/workflows/tests.yml` and the README line that name it. Reason: JUDGE moves to `2a0de6d` and the stack moves to one Warden again. No Drafter code changed.
 - The Warden pin moves from `6e1d02b9544c0fa96b41612f7edb9e9a4cc2b576` to `249966e0e30d610f770516cb9dfa4462d9f834ea` (the merge commit of Warden PR #98, opt-in `record_mac`; Warden 1.0.0 and CNS `v4.4.0` at both), in `pyproject.toml`, with the gitleaks comment in `.github/workflows/tests.yml` that names it. Reason: JUDGE and WATCHER_MCU test against `249966e` and the stack moves to one Warden again. No Drafter code changed.
