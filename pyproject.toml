@@ -28,7 +28,7 @@ classifiers = [
 # commit the tag is in the comment (v3.0.0 is an annotated tag).
 # To bump: see "Bumping the pins" in README.md.
 dependencies = [
-    "warden @ git+https://github.com/wking53214/Warden.git@359e433b24e2d4bace6a00765c99bfcdf42b9cbe",  # Warden 1.2.0
+    "warden @ git+https://github.com/wking53214/Warden.git@2911c4719c6559ef341c0613d1abdbcda4d88494",  # Warden 1.2.0
     "cns @ git+https://github.com/wking53214/CNS.git@v4.5.1",  # v4.5.1 = 37e336a9ce82f34c26e4e4d7d9ae9666596b5604
 ]
 
