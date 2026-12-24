@@ -10,6 +10,7 @@ versions are not tagged, and tagging is the owner's decision. The versions below
 
 ### Changed
 
+- The Warden pin moves from `2911c4719c6559ef341c0613d1abdbcda4d88494` to `1a2bd3bc3646b987da368d8a4f03d2fc0716d1e5`, the commit Warden's tag `v1.3.0` is on (Warden 1.3.0, CNS `v4.5.1` at both). 1.3.0 can have the Judge's evidence signed through SIGNET and have the Judge check it first; both are off unless asked for. Changed in `pyproject.toml`, the README line that names the version and a comment in `.github/workflows/tests.yml`. No Drafter code and no version changed.
 - The `dev` extra pins ruff to `0.17.8`, the version CI already resolved to, so a new ruff release cannot fail CI on unchanged code. To bump it, change the pin and run `ruff check .` in the same commit.
 
 ## [0.2.30] - 2026-12-23
